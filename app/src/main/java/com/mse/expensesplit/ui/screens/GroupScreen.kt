@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import com.mse.expensesplit.data.BalanceCalculator
 import com.mse.expensesplit.data.Expense
 import com.mse.expensesplit.data.ExpenseErrors
 import com.mse.expensesplit.data.ExpenseValidator
@@ -269,6 +270,22 @@ private fun ReceiptSection(group: Group) {
         modifier = Modifier.testTag("receiptTotal"),
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
     )
+
+    Text("Net balances", style = MaterialTheme.typography.titleSmall)
+    val netBalances = BalanceCalculator.calculateNetBalances(group.members, group.expenses)
+    group.members.forEach { member ->
+        val net = netBalances[member.id] ?: 0L
+        val signedAmount = when {
+            net > 0 -> "+${formatTomans(net)}"
+            net < 0 -> formatTomans(net)
+            else -> "0 tomans"
+        }
+        Text(
+            "${member.name}: $signedAmount",
+            modifier = Modifier.testTag("balance_${member.name}"),
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
 
     Text("Who pays whom", style = MaterialTheme.typography.titleSmall)
     val transfers = SettlementCalculator.calculateTransfers(group.members, group.expenses)
